@@ -129,14 +129,82 @@ Menjünk vissza a terminálablak másik tab-jára (t2), és vizsgáljuk meg köz
 
 ### 2.4. Roslaunch
 
+Indítsunk el egy egyszerű launch fájlt, majd nézzük meg a tartalmát is:
+```
+--- go to tab t1 ---
 
-## 3. ROS alapú szoftverrendszerek fejlesztése 
+[t1:1] $ ros2 launch turtlesim multisim.launch.py
+[t1:2] $ nano /opt/ros/humble/share/turtlesim/launch/multisim.launch.py
+```
+Az alsó terminál nézetet osszuk ketté, és publikáljunk sebességet külön-külön a két szimulátornak:
+```
+--- split t1:2 horizontally ---
 
-### 3.1. Workspace, package
-### 3.2. Build eszköz: colcon (CMake alapú)
-### 3.3. Egy package felépítése: package.xml, CMakelists.txt
-### 3.4. ROS Client Library 
+[t1:2] $ ros2 run turtlesim turtle_teleop_key --ros-args --remap /turtle1/cmd_vel:=/turtlesim1/turtle1/cmd_vel
 
+[t1:3] $ ros2 topic pub  /turtlesim2/turtle1/cmd_vel geometry_msgs/msg/Twist "{linear: {x: 2.0, y: 0.0, z: 0.0}, angular: {x: 0.0, y: 0.0, z: -1.8}}"
+```
+Végül zárjuk be a terminálablakot.
+
+## 3. Hasznos ROS komponensek és kiegészítők (Gazebo, RViz, TF)
+
+Nyissunk egy új terminálablakot, osszuk ketté vízszintesen, és indítsunk el egy összetettebb alkalmazást: GoPiGo3 szimuláció
+
+```
+[t1:1] $ ros2 launch gopigo3_simulation gopigo3_simulation_launch.py
+```
+Nézzük meg a Gazebo kliensben megjelenő szimulált robotot és környezetet. 
+
+Nyissunk új terminál tab-ot (t2) és nézzük meg ezeket:
+```
+[t2] $ ros2 node list
+[t2] $ ros2 topic list
+[t2] $ ros2 topic echo /scan
+```
+
+Hogyan lehetne jobban megfigyelni az ilyen összetett üzeneteket? Az első terminál tab-on a Gazebo alatt indítsuk el az RViz-t:
+```
+[t1:2] $ rviz2
+```
+Töltsük be az előre elkészített RViz config fájlt: `File > Open Config > gopigo3.rviz`
+
+Vizsgáljuk meg a következőket RViz-ben:
+- Robotmodell
+- Lidar mérések
+
+Terminál:
+```
+[t2] $ ros2 topic pub /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.05, y: 0.0, z: 0.0}, angular: {x: 0.0, y: 0.0, z: 0.3}}"
+```
+
+rqt: Node graph
+- Nodes: /gazebo, /joint_state_publisher, /robot_state_publisher, /rviz
+- Topics: /robot_descrition, /joint_states, /scan, /cmd_vel
+
+![](pic/rqt_config_3.png)
+
+Újra RViz:
+- TF: Keretek, transzformációk
+
+Terminál:
+```
+[t2] $ ros2 run tf2_tools view_frames -o frames
+[t2] $ evince frames.pdf
+```
+
+
+## 4. ROS alapú szoftverrendszerek fejlesztése 
+
+### 4.1. Workspace, package
+### 4.2. Build eszköz: colcon (CMake alapú)
+### 4.3. Egy package felépítése: package.xml, CMakelists.txt
+### 4.4. ROS Client Library 
+
+Példa: Egy egyszerű node felépítése (GoPiGo3 követi az RViz-ben kiadott célt)
+
+## 5. ROS Navigation
+
+## 6. Esettanulmány: Robot pingpong
 
 ## Hasznos linkek
 
