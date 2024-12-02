@@ -193,18 +193,51 @@ Terminál:
 ```
 
 
-## 4. ROS alapú szoftverrendszerek fejlesztése 
+## 4. ROS Navigation
 
-### 4.1. Workspace, package
-### 4.2. Build eszköz: colcon (CMake alapú)
-### 4.3. Egy package felépítése: package.xml, CMakelists.txt
-### 4.4. ROS Client Library 
+Nyissunk egy új terminálablakot, és osszuk ketté vízszintesen, a felsőt pedig függőlegesen.
 
-Példa: Egy egyszerű node felépítése (GoPiGo3 követi az RViz-ben kiadott célt)
+```
+[t1:1l] $ ros2 launch gopigo3_simulation gopigo3_simulation_launch.py
+[t1:2]  $ ros2 launch gopigo3_navigation gopigo3_navigation_sim_launch.py
+[t1:1r] $ rviz2 -d .rviz2/gopigo3_nav.rviz
 
-## 5. ROS Navigation
+--- new tab (t2) ---
 
-## 6. Esettanulmány: Robot pingpong
+[t2] $ ros2 node list
+```
+Fontosabb node-ok:
+- gazebo
+- gopigo3 controller
+- lidar controller
+- joint state publisher
+- robot state publisher
+- rviz
+- bt navigator
+- planner server (global planner)
+- controller server (local planner)
+- behavior server
+- global costmap
+- local costmap
+- slam toolbox (simultaneous localization and mapping)
+
+```
+[t2] $ ros2 action list -t
+[t2] $ ros2 action info /navigate_to_pose
+[t2] $ ros2 interface show nav2_msgs/action/NavigateToPose
+```
+
+Opcionálisan megnézhetjük valós GoPiGo3 robottal is:
+```
+[t1:1] $ ssh ubuntu@ros2hh.local
+[t1:1] $ ros2 launch gopigo3_bringup gopigo3_bringup_launch.py
+[t1:2] $ ros2 launch gopigo3_ros2 gopigo3_ros2_real_launch.py
+[t1:3] $ rviz2 -d .rviz2/gopigo3_nav.rviz
+```
+
+
+## 5. Esettanulmány: Robot pingpong
+
 
 ## Hasznos linkek
 
