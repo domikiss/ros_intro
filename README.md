@@ -134,7 +134,7 @@ Indítsunk el egy egyszerű launch fájlt, majd nézzük meg a tartalmát is:
 --- go to tab t1 ---
 
 [t1:1] $ ros2 launch turtlesim multisim.launch.py
-[t1:2] $ nano /opt/ros/humble/share/turtlesim/launch/multisim.launch.py
+[t1:2] $ nano /opt/ros/jazzy/share/turtlesim/launch/multisim.launch.py
 ```
 Az alsó terminál nézetet osszuk ketté, és publikáljunk sebességet külön-külön a két szimulátornak:
 ```
@@ -148,10 +148,10 @@ Végül zárjuk be a terminálablakot.
 
 ## 3. Hasznos ROS komponensek és kiegészítők (Gazebo, RViz, TF)
 
-Nyissunk egy új terminálablakot, osszuk ketté vízszintesen, és indítsunk el egy összetettebb alkalmazást: GoPiGo3 szimuláció
+Nyissunk egy új terminálablakot, osszuk ketté vízszintesen, és indítsunk el egy összetettebb alkalmazást: Turtlebot szimuláció
 
 ```
-[t1:1] $ ros2 launch gopigo3_simulation gopigo3_simulation_launch.py
+[t1:1] $ ros2 launch turtlebot3_gazebo turtlebot3_world.launch.py
 ```
 Nézzük meg a Gazebo kliensben megjelenő szimulált robotot és környezetet. 
 
@@ -166,7 +166,7 @@ Hogyan lehetne jobban megfigyelni az ilyen összetett üzeneteket? Az első term
 ```
 [t1:2] $ rviz2
 ```
-Töltsük be az előre elkészített RViz config fájlt: `File > Open Config > gopigo3.rviz`
+Töltsük be az előre elkészített RViz config fájlt: `File > Open Config > turtlebot3.rviz`
 
 Vizsgáljuk meg a következőket RViz-ben:
 - Robotmodell
@@ -174,12 +174,26 @@ Vizsgáljuk meg a következőket RViz-ben:
 
 Terminál:
 ```
-[t2] $ ros2 topic pub /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.05, y: 0.0, z: 0.0}, angular: {x: 0.0, y: 0.0, z: 0.3}}"
+[t2] $ ros2 topic pub /cmd_vel geometry_msgs/msg/TwistStamped 'header:
+  stamp:
+    sec: 0
+    nanosec: 0
+  frame_id: ''
+twist:
+  linear:
+    x: 0.05
+    y: 0.0
+    z: 0.0
+  angular:
+    x: 0.0
+    y: 0.0
+    z: 0.3
+'
 ```
 
 rqt: Node graph
-- Nodes: /gazebo, /joint_state_publisher, /robot_state_publisher, /rviz
-- Topics: /robot_descrition, /joint_states, /scan, /cmd_vel
+- Nodes: /ros_gz_bridge, /robot_state_publisher, /rviz
+- Topics: /robot_descrition, /joint_states, /scan, /cmd_vel, /odom
 
 ![](pic/rqt_config_3.png)
 
@@ -188,8 +202,7 @@ rqt: Node graph
 
 Terminál:
 ```
-[t2] $ ros2 run tf2_tools view_frames -o frames
-[t2] $ evince frames.pdf
+[t2] $ ros2 run rqt_tf_tree rqt_tf_tree
 ```
 
 
@@ -198,22 +211,17 @@ Terminál:
 Nyissunk egy új terminálablakot, és osszuk ketté vízszintesen, a felsőt pedig függőlegesen.
 
 ```
-[t1:1l] $ ros2 launch gopigo3_simulation gopigo3_simulation_launch.py
-[t1:2]  $ ros2 launch gopigo3_navigation gopigo3_navigation_sim_launch.py
-[t1:1r] $ rviz2 -d .rviz2/gopigo3_nav.rviz
+[t1] $ ros2 launch nav2_bringup tb3_simulation_launch.py headless:=False slam:=True
 
 --- new tab (t2) ---
 
 [t2] $ ros2 node list
 ```
 Fontosabb node-ok:
-- gazebo
-- gopigo3 controller
-- lidar controller
-- joint state publisher
+- ros_gz_bridge
 - robot state publisher
 - rviz
-- bt navigator
+- bt_navigator
 - planner server (global planner)
 - controller server (local planner)
 - behavior server
@@ -227,13 +235,6 @@ Fontosabb node-ok:
 [t2] $ ros2 interface show nav2_msgs/action/NavigateToPose
 ```
 
-Opcionálisan megnézhetjük valós GoPiGo3 robottal is:
-```
-[t1:1] $ ssh ubuntu@ros2hh.local
-[t1:1] $ ros2 launch gopigo3_bringup gopigo3_bringup_launch.py
-[t1:2] $ ros2 launch gopigo3_ros2 gopigo3_ros2_real_launch.py
-[t1:3] $ rviz2 -d .rviz2/gopigo3_nav.rviz
-```
 
 
 ## 5. Esettanulmány: Robot pingpong
